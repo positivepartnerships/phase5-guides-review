@@ -76,13 +76,11 @@ footer { padding: 30px 0 50px; font-size: 14.5px; color: var(--grey); }
 <script>
 const API = new URLSearchParams(location.search).get('api') || 'https://tools.theuniversalsandpit.org';
 const SUITES = {
-  pcp: { name: 'PC Primary', sub: 'Parents and Carers workshop, primary', col: '#FFD45C', docs: ['pcp-pg', 'pcp-fg'] },
-  sss: { name: 'PL Support Staff', sub: 'Professional Learning for school support staff', col: '#BBD64A', docs: ['sss-pg', 'sss-fg'] } };
+  pcp: { name: 'PC Primary', sub: 'Parents and Carers workshop, primary', col: '#FFD45C', docs: ['pcp-pg'] },
+  sss: { name: 'PL Support Staff', sub: 'Professional Learning for school support staff', col: '#BBD64A', docs: ['sss-pg'] } };
 const DOCS = {
   'pcp-pg': { suite: 'pcp', name: 'Participant Workbook', pages: 55, col: '#F7941E', sub: 'What participants write in on the day' },
-  'pcp-fg': { suite: 'pcp', name: 'Facilitator Guide', pages: 165, col: '#C2A7CF', sub: 'A page for every slide, for the facilitation team' },
-  'sss-pg': { suite: 'sss', name: 'Participant Workbook', pages: 56, col: '#F7941E', sub: 'What participants write in on the day' },
-  'sss-fg': { suite: 'sss', name: 'Facilitator Guide', pages: 155, col: '#C2A7CF', sub: 'A page for every slide, for the facilitation team' } };
+  'sss-pg': { suite: 'sss', name: 'Participant Workbook', pages: 56, col: '#F7941E', sub: 'What participants write in on the day' } };
 const LS = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const qkey = new URLSearchParams(location.search).get('key'); if (qkey) LS.set('gr_key', qkey);
 let KEY = LS.get('gr_key'), isKey = false;
@@ -162,7 +160,7 @@ function render() {
     document.getElementById('barTitle').textContent = s.name + ': ' + d.name;
     const jump = el('select', { 'aria-label': 'Go to page', onchange: (e) => { const n = document.getElementById('p' + e.target.value); if (n) n.scrollIntoView(); } }, el('option', { value: '' }, 'Go to page...'));
     for (let i = 1; i <= d.pages; i++) jump.append(el('option', { value: i }, 'Page ' + i));
-    app.append(el('div', { class: 'crumb' }, el('a', { class: 'btn light small', href: '#/' + d.suite }, '← ' + s.name), el('span', { class: 'count', 'data-count': a }, '')), err,
+    app.append(el('div', { class: 'crumb' }, el('a', { class: 'btn light small', href: '#/' }, '← Start'), el('span', { class: 'count', 'data-count': a }, '')), err,
       el('div', { class: 'tools' }, jump, el('button', { class: 'btn light small', type: 'button', onclick: () => { showAll = !showAll; paint(); if (showAll) document.getElementById('allBox').scrollIntoView(); } }, 'Show all comments'),
         el('a', { class: 'btn light small', href: 'pdf/' + a + '.pdf', target: '_blank', rel: 'noopener' }, 'Open the PDF')),
       allNode(a),
@@ -184,13 +182,13 @@ function render() {
     const save = () => { const n = inp.value.trim().slice(0, 60); if (n) { me = n; LS.set('gr_name', me); render(); } else inp.focus(); };
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
     app.append(el('div', { class: 'home' }, el('h1', {}, 'Phase 5 guides review'),
-      el('p', { class: 'lead' }, 'Read the new Participant Workbooks and Facilitator Guides, and tell us what you think. We are after how they feel to use: the features, the layout, what helps and what gets in the way. The content is still being finished.'), err,
+      el('p', { class: 'lead' }, 'Read the new Participant Workbooks and tell us what you think. We are after how they feel to use: the features, the layout, what helps and what gets in the way. The content is still being finished.'), err,
       el('div', { class: 'card namebox' }, el('label', { for: 'nm' }, me ? 'Your name' : 'First, your name'), el('div', { class: 'row' }, inp, el('button', { class: 'btn', type: 'button', onclick: save }, me ? 'Change' : 'Save')),
         el('p', { class: 'note', style: 'margin:8px 0 0' }, 'Your name goes on your comments so Craig knows who to follow up with.')),
-      el('div', { class: 'big' }, Object.entries(SUITES).map(([k, s]) => el('button', { class: 'bigbtn', type: 'button', onclick: () => { location.hash = '#/' + k; } }, el('i', { style: 'background:' + s.col }), el('b', {}, s.name), el('span', {}, s.sub),
-        el('em', {}, ((counts[s.docs[0]] || 0) + (counts[s.docs[1]] || 0)) + ' comments so far')))),
+      el('div', { class: 'big' }, Object.entries(SUITES).map(([k, s]) => el('button', { class: 'bigbtn', type: 'button', onclick: () => { location.hash = '#/' + (s.docs.length === 1 ? s.docs[0] : k); } }, el('i', { style: 'background:' + s.col }), el('b', {}, s.name), el('span', {}, s.sub + ': Participant Workbook'),
+        el('em', {}, s.docs.reduce((n, d) => n + (counts[d] || 0), 0) + ' comments so far')))),
       el('div', { class: 'card', style: 'margin-top:18px' }, el('h2', { style: 'font-size:21px;margin-bottom:8px' }, 'How it works'), el('ol', { class: 'steps' },
-        el('li', {}, 'Choose a workshop, then the Participant Workbook or the Facilitator Guide.'), el('li', {}, 'Scroll through the pages. Under each page there is a button to add a comment about that page.'),
+        el('li', {}, 'Choose a workshop to open its Participant Workbook.'), el('li', {}, 'Scroll through the pages. Under each page there is a button to add a comment about that page.'),
         el('li', {}, 'Comments save straight away and everyone can see them, so you can build on what others have said.'), el('li', {}, 'You can remove your own comments from the device you wrote them on.'))),
       isKey ? el('div', { class: 'card' }, el('h2', { style: 'font-size:21px;margin-bottom:8px' }, 'For Craig'), el('p', {}, comments.length + ' comments so far. You can mark comments done or remove any of them.'),
         el('a', { class: 'btn', href: API + '/api/guide-review/export.csv?key=' + encodeURIComponent(KEY) }, 'Download all comments (CSV)')) : null));
